@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rose — For You</title>
+<style>
+  :root{
+    --bg:#fff7fb;
+    --card:#fff;
+    --accent:#ff6ea6;
+    --muted:#444;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background: linear-gradient(180deg,#fff7fb,#eef6ff);
+    padding:18px;
+  }
+
+  .card{
+    width:min(520px,96vw);
+    background:var(--card);
+    border-radius:14px;
+    box-shadow:0 18px 36px rgba(20,20,40,0.08);
+    padding:22px;
+    text-align:center;
+  }
+
+  .svg-wrap{display:flex;justify-content:center;margin-bottom:14px}
+  svg{width:74vw;max-width:360px;height:auto;display:block}
+
+  h1{margin:8px 0 6px;color:var(--accent);font-size:20px}
+  p{margin:6px 0;color:var(--muted);font-size:15px;line-height:1.5}
+
+  .actions{display:flex;gap:12px;justify-content:center;margin-top:14px}
+  button{
+    padding:10px 16px;border-radius:10px;border:0;font-weight:700;cursor:pointer;
+    background:linear-gradient(90deg,#ff7eb9,#ff65a3);color:#fff;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);font-size:15px;
+  }
+
+  /* overlay message */
+  .overlay{
+    position:fixed;left:0;top:0;right:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,0.28);z-index:1000;opacity:0;pointer-events:none;
+    transition:opacity .22s ease;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .msg{
+    background:#fff;border-radius:12px;padding:18px 16px;max-width:88%;text-align:center;
+    box-shadow:0 18px 40px rgba(0,0,0,0.18);
+  }
+  .msg p{margin:0;color:#111;font-size:16px;line-height:1.45}
+
+  /* falling petals container */
+  .fall{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:900;overflow:hidden}
+
+  /* petal element */
+  .petal{position:absolute;pointer-events:none;width:18px;height:16px;will-change:transform,opacity;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.12))}
+
+  /* rose animation: closed->open */
+  .rose .petal-shape{transition:transform 900ms cubic-bezier(.2,.8,.2,1), opacity 600ms}
+  .rose.closed .petal-shape{transform-origin:120px 120px; transform: translateY(18px) scale(.32) rotate(0deg); opacity:0.02}
+  .rose.open .petal-shape{transform: translateY(0) scale(1) rotate(var(--rot)); opacity:1; transition-delay: calc(var(--i) * 120ms) }
+
+  /* center bud */
+  .center-bud{transition:transform 700ms cubic-bezier(.2,.8,.2,1), opacity 420ms}
+  .rose.closed .center-bud{opacity:1; transform:scale(1)}
+  .rose.open .center-bud{opacity:0; transform:scale(.38); transition-delay:120ms}
+
+  @media(min-width:720px){
+    .card{padding:26px}
+    h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+
+  <div class="card" role="main" aria-labelledby="title">
+    <div class="svg-wrap" aria-hidden="false">
+      <!-- Single rose svg (stylized, petal groups) -->
+      <svg id="roseSVG" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rose">
+        <defs>
+          <radialGradient id="r1" cx="30%" cy="20%" r="80%">
+            <stop offset="0" stop-color="#ffd7e6"/>
+            <stop offset="1" stop-color="#ff90b1"/>
+          </radialGradient>
+          <radialGradient id="r2" cx="60%" cy="40%">
+            <stop offset="0" stop-color="#ffe6ef"/>
+            <stop offset="1" stop-color="#ff9dbf"/>
+          </radialGradient>
+          <radialGradient id="coreG">
+            <stop offset="0" stop-color="#fff1d9"/>
+            <stop offset="1" stop-color="#ffd07e"/>
+          </radialGradient>
+        </defs>
+
+        <!-- subtle ground shadow -->
+        <ellipse cx="120" cy="206" rx="56" ry="12" fill="rgba(0,0,0,0.06)"/>
+
+        <!-- group toggles open/closed -->
+        <g id="rose" class="rose closed" transform="translate(0,0)">
+          <!-- petals: each path gets --i and --rot for staggered final rotation -->
+          <path class="petal-shape" style="--i:0;--rot:-6deg" d="M120,80 C140,56 188,54 180,96 C172,134 132,138 118,118 C106,100 112,88 120,80Z" fill="url(#r1)" stroke="#f0a9c2" stroke-width="0.6"/>
+          <path class="petal-shape" style="--i:1;--rot:12deg" d="M132,90 C162,64 200,70 180,110 C160,140 132,148 122,120 C114,100 124,96 132,90Z" fill="url(#r2)" stroke="#f2b0c9" stroke-width="0.5"/>
+          <path class="petal-shape" style="--i:2;--rot:-20deg" d="M110,86 C86,62 40,68 60,104 C80,140 110,150 120,122 C128,100 118,92 110,86Z" fill="url(#r2)" stroke="#f2b0c9" stroke-width="0.5"/>
+          <path class="petal-shape" style="--i:3;--rot:28deg" d="M124,100 C150,80 186,92 170,130 C150,162 120,156 112,128 C104,104 116,100 124,100Z" fill="url(#r1)" stroke="#f1a6c3" stroke-width="0.5"/>
+          <path class="petal-shape" style="--i:4;--rot:44deg" d="M126,84 C156,58 210,70 198,110 C186,144 152,152 132,126 C118,106 122,90 126,84Z" fill="url(#r1)" stroke="#f1a6c3" stroke-width="0.5"/>
+          <path class="petal-shape" style="--i:5;--rot:-36deg" d="M100,92 C70,64 28,78 40,118 C56,156 94,162 116,128 C126,106 110,100 100,92Z" fill="url(#r2)" stroke="#f1a6c3" stroke-width="0.5"/>
+
+          <!-- small inner core -->
+          <g class="center-bud" transform="translate(120,112)">
+            <ellipse rx="10" ry="12" fill="url(#coreG)"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <h1 id="title">A little rose</h1>
+    <p>Tap the button to open the rose and read a short message.</p>
+
+    <div class="actions">
+      <button id="openBtn">Open</button>
+    </div>
+  </div>
+
+  <!-- falling petals -->
+  <div class="fall" id="fall"></div>
+
+  <!-- overlay for Turkish message -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="msg" role="dialog" aria-modal="true">
+      <p id="turkishText"></p>
+    </div>
+  </div>
+
+<script>
+  // Turkish text (exact as you provided)
+  const turkish = "Hey tatlım, uyurken bile uyuduğunu biliyorum, çok güzel görünüyorsun. Bu çiçek senin için, çünkü çok çalıştın ve yıldızlar gibi parlıyorsun.";
+
+  const rose = document.getElementById('rose');
+  const openBtn = document.getElementById('openBtn');
+  const overlay = document.getElementById('overlay');
+  const fall = document.getElementById('fall');
+  const turkishEl = document.getElementById('turkishText');
+  turkishEl.innerText = turkish;
+
+  let opened = false;
+
+  function spawnPetal(xPercent) {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    const colors = ['#ff9dbf','#ffb9d0','#ff7ea6','#ffcfe0'];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    const w = 12 + Math.random()*14;
+    el.style.width = w + 'px';
+    el.style.height = (w * 0.85) + 'px';
+    el.style.left = (xPercent) + '%';
+    el.style.top = '-6%';
+    // inner svg petal
+    const svgns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgns,'svg');
+    svg.setAttribute('viewBox','0 0 24 20');
+    svg.setAttribute('width','100%');
+    svg.setAttribute('height','100%');
+    const path = document.createElementNS(svgns,'path');
+    path.setAttribute('d','M12 1 C17 1 22 6 18 14 C14 20 6 19 4 14 C2 9 7 3 12 1 Z');
+    path.setAttribute('fill', color);
+    svg.appendChild(path);
+    el.appendChild(svg);
+    fall.appendChild(el);
+
+    const duration = 2000 + Math.random()*2200;
+    const start = performance.now();
+    const drift = (Math.random()-0.5) * (window.innerWidth * 0.28);
+    const rot = (Math.random()-0.5) * 720;
+
+    requestAnimationFrame(function frame(now){
+      const t = Math.min(1,(now-start)/duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const ty = ease * (window.innerHeight + 200);
+      const tx = drift * ease;
+      const r = rot * ease;
+      el.style.transform = `translate(${tx}px, ${ty}px) rotate(${r}deg)`;
+      el.style.opacity = 1 - Math.min(0.95, ease * 0.96);
+      if (t < 1) requestAnimationFrame(frame);
+      else try{ el.remove() }catch(e){}
+    });
+
+    setTimeout(()=>{ try{ el.remove() }catch(e){} }, duration + 400);
+  }
+
+  function burstPetals(amount=24) {
+    for (let i=0;i<amount;i++){
+      setTimeout(()=> {
+        const x = 8 + Math.random()*84;
+        spawnPetal(x);
+      }, Math.random()*600);
+    }
+  }
+
+  openBtn.addEventListener('click', ()=> {
+    if (!opened) {
+      opened = true;
+      // open rose: toggle classes so CSS handles staggered petal opening
+      rose.classList.remove('closed');
+      rose.classList.add('open');
+      // small pop after open
+      setTimeout(()=> {
+        rose.style.transform = 'scale(1.02)';
+        setTimeout(()=> rose.style.transform = '', 220);
+      }, 1000);
+
+      // show Turkish overlay + petals
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+
+      // spawn petals in bursts
+      burstPetals(20);
+      setTimeout(()=> burstPetals(22), 700);
+      setTimeout(()=> burstPetals(28), 1400);
+
+      // hide overlay after 5.5 seconds
+      setTimeout(()=> {
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden','true');
+      }, 5500);
+
+    } else {
+      // allow closing to reset
+      opened = false;
+      rose.classList.remove('open');
+      rose.classList.add('closed');
+      // small reset burst
+      burstPetals(10);
+    }
+  });
+
+  // close overlay on tap
+  overlay.addEventListener('click', ()=> {
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden','true');
+  });
+
+  // ensure initial closed state on load
+  window.addEventListener('load', ()=> {
+    rose.classList.add('closed');
+    void rose.offsetWidth;
+  });
+</script>
+</body>
+</html>
